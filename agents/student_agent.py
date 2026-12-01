@@ -26,7 +26,7 @@ class StudentAgent(Agent):
         self.root_best = None
         
 
-    # ---------- setup ----------
+    # setup 
     def _init_lines(self, board):
         owners = top_view(board)[0]
         lines = []
@@ -49,7 +49,7 @@ class StudentAgent(Agent):
             if not any(owners[rr][cc] == OBSTACLE for rr, cc in cells)
         ]
 
-    # ---------- evaluation ----------
+    # evaluation 
     def scan(self, board, player):
         """Return (score for player, player_has_line, opponent_has_line)."""
         owners = top_view(board)[0].tolist()
@@ -80,7 +80,7 @@ class StudentAgent(Agent):
     def evaluate(self, board, reserves, player):
         return self.scan(board, player)[0]
 
-    # ---------- mate-score helpers for the transposition table ----------
+    # mate-score helpers for the transposition table 
     @staticmethod
     def _to_tt(v, ply):
         if v > MATE_BOUND:
@@ -97,7 +97,7 @@ class StudentAgent(Agent):
             return v + ply
         return v
 
-    # ---------- move generation ----------
+    # move generation 
     def expand(self, board, reserves, player):
         """Return (winning_move or None, scored children sorted best-first, all moves)."""
         moves = get_valid_moves(board, reserves, player)
@@ -119,7 +119,7 @@ class StudentAgent(Agent):
         children.sort(key=lambda child: child[0], reverse=True)
         return None, children, moves
 
-    # ---------- search ----------
+    # search 
     def negamax(self, board, reserves, depth, alpha, beta,
                 player, deadline, ply):
         if time.perf_counter() >= deadline:
@@ -244,7 +244,7 @@ class StudentAgent(Agent):
 
         return best_move, best_score
     
-    # ---------- entry point ----------
+    # entry point 
     def step(self, board, reserves, player, opponent):
         """Choose a move using iterative deepening with alpha-beta pruning."""
         start = time.perf_counter()

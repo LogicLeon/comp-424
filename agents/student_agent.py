@@ -2,6 +2,9 @@
 from agents.agent import Agent
 from store import register_agent
 from helpers import (get_valid_moves, execute_move, random_move,
+                     copy_state, top_view, state_key, check_winner)
+from constants import (ALLOW_MOVES, BOARD_SIZE, OBSTACLE, EMPTY, NUM_SIZES,SMALL, MEDIUM, LARGE, STEP_TIME_LIMIT, WIN_LENGTH)
+from helpers import (get_valid_moves, execute_move, random_move,
                      copy_state, top_view, state_key)
 from constants import ALLOW_MOVES, BOARD_SIZE, OBSTACLE, STEP_TIME_LIMIT, WIN_LENGTH
 import time
@@ -247,7 +250,49 @@ class StudentAgent(Agent):
     # entry point 
     def step(self, board, reserves, player, opponent):
         """Choose a move using iterative deepening with alpha-beta pruning."""
+        """Choose a move using iterative deepening with alpha-beta pruning."""
         start = time.perf_counter()
+        deadline = start + STEP_TIME_LIMIT - TIME_MARGIN
+
+        if self.live_lines is None:
+            self._init_lines(board)
+
+        win_move, children, moves = self.expand(board, reserves, player)
+        if win_move is not None:
+            return win_move
+        if not children:
+            return moves[0] if moves else random_move(board, reserves, player)
+
+        if len(children) == 1:
+            return children[0][1]
+
+        # Keep a legal fallback until a search finishes
+        best_move = children[0][1]
+        depth = 1
+
+        while depth <= 40 and time.perf_counter() < deadline:
+            try:
+                candidate, score = self.search_root(
+                    children, player, depth, deadline
+                )
+                best_move = candidate
+
+                # Search this move first at the next depth
+                for i, child in enumerate(children):
+                    if child[1] == candidate:
+                        children.insert(0, children.pop(i))
+                        break
+
+                if abs(score) > MATE_BOUND:
+                    break
+                depth += 1
+
+            except TimeoutError:
+                if depth > 1 and self.root_best is not None:
+                    best_move = self.root_best
+                break
+
+        return best_move
         deadline = start + STEP_TIME_LIMIT - TIME_MARGIN
 
         if self.live_lines is None:

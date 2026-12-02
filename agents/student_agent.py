@@ -13,7 +13,7 @@ INF = float("inf")
 LINE_W = [0, 1, 10, 100, 10000]
 TT_EXACT, TT_LOWER, TT_UPPER = 0, 1, 2
 TT_MAX = 300_000
-TIME_MARGIN = 0.7
+TIME_MARGIN = 0.6
 
 
 @register_agent("student_agent")          # do not change this string
@@ -101,8 +101,8 @@ class StudentAgent(Agent):
     
     def evaluate(self, board, reserves, player):
 
-        dist_w = {1: 1000, 2:200, 3:30, 4:0}
-        size_w = {SMALL: 1, MEDIUM: 2, LARGE:4}
+        dist_w = {1: 1000, 2:750, 3:250, 4:0}
+        size_w = {SMALL: 1, MEDIUM: 7, LARGE:14}
         score_us = 0
         score_ops = 0
         threats_us = 0
@@ -160,15 +160,15 @@ class StudentAgent(Agent):
                         threats_us +=1
                     else:
                         threats_ops +=1
-                score = dist_w[missing] * strength * ratio
+                score = dist_w[missing] * (strength+1) * ratio
                 if current_player == player:
                     score_us += score
                 else:
                     score_ops+=score
         if threats_us >= 1:
-            score_us += 50000
+            score_us += 10000
         elif threats_ops >= 2:
-            score_ops += 50000
+            score_ops += 10000
         return score_us - score_ops
         
     
